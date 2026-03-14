@@ -81,6 +81,29 @@ int get_param(const char *query, const char *key, char *out, size_t out_size) {
     return 1;
 }
 
+char *url_decode(char *str) {
+    char *read = str;
+    char *write = str;
+
+    while (*read != '\0') {
+        if (*read == '%' && read[1] != '\0' && read[2] != '\0') {
+            char hex[3];
+            hex[0] = read[1];
+            hex[1] = read[2];
+            hex[2] = '\0';
+            *write = (char) strtol(hex, NULL, 16);
+            write++;
+            read += 3;
+        } else {
+            *write = *read;
+            write++;
+            read++;
+        }
+    }
+    *write = '\0';
+    return str;
+}
+
 Chat *find_chat_by_id(int id) {
     for (int i = 0; i < chat_count; i++) {
         if (chats[i].id == id) {
@@ -206,6 +229,9 @@ void handle_post(const char *path, int client) {
         return;
     }
 
+    url_decode(username);
+    url_decode(message);
+
     int result = add_chat(username, message);
 
     if (result == 0) {
@@ -239,6 +265,9 @@ void handle_react(const char *path, int client) {
         send_response(client, 400, "Bad Request", "Missing user or message or id");
         return;
     }
+
+    url_decode(username);
+    url_decode(message);
 
     int id = atoi(id_str);
     if (id <= 0) {
