@@ -46,7 +46,7 @@ void send_response(int client, int status_code, const char *status_text, const c
 void make_timestamp(char *buffer, size_t size) {
     time_t now = time(NULL);
     struct tm *tm_info = localtime(&now);
-    strftime(buffer, size, "%Y-%m-%d %H:%M", tm_info);
+    strftime(buffer, size, "%Y-%m-%d %H:%M:%S", tm_info);
 }
 
 int get_param(const char *query, const char *key, char *out, size_t out_size) {
